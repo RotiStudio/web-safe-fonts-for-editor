@@ -4,7 +4,7 @@ Tags: fonts, typography, gutenberg, block editor, editor
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://rotistudio.com/contact/
@@ -135,6 +135,9 @@ The plugin creates no tables, post meta or user meta. These options stay in the 
 
 == Upgrade Notice ==
 
+= 1.3.1 =
+* Security hardening. Fonts added from other sources are no longer removed by mistake.
+
 = 1.3.0 =
 * Fixes theme fonts disappearing and installed fonts being replaced. Preloading is now set per font and is off by default. Requires WordPress 6.5.
 
@@ -150,6 +153,11 @@ The plugin creates no tables, post meta or user meta. These options stay in the 
 * Initial release.
 
 == Changelog ==
+
+= 1.3.1 =
+* Fix: font faces from other sources are no longer removed when their address only mentions this plugin's font folder.
+* Security hardening: the settings section title is escaped, the saved font lists hold no duplicates and the font CSS accepts only safe font names.
+* The Web-Safe Fonts link on the Appearance > Fonts screen watches only that screen.
 
 = 1.3.0 =
 * Fix: the theme's own font families are no longer removed.

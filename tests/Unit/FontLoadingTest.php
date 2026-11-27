@@ -79,6 +79,53 @@ final class FontLoadingTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Values that would break out of the CSS string or the style element.
+	 *
+	 * @return array<string, array{0: string, 1: mixed}>
+	 */
+	public function unsafe_css_provider() {
+		return array(
+			'family closes the style element' => array( 'safeFamily', 'X"}</style><script>alert(1)</script>' ),
+			'style adds a declaration'        => array( 'style', 'normal;src:url(https://evil.test/x)' ),
+			'weight is not a string'          => array( 'weight', array( '400' ) ),
+		);
+	}
+
+	/**
+	 * @dataProvider unsafe_css_provider
+	 *
+	 * @param string $key   Definition key to replace.
+	 * @param mixed  $value Unsafe value.
+	 */
+	public function test_font_face_css_skips_a_face_with_an_unsafe_value( $key, $value ) {
+		$fonts = array_intersect_key( rswsfg_get_fonts(), array( 'arial' => true ) );
+
+		if ( 'safeFamily' === $key ) {
+			$fonts['arial']['safeFamily'] = $value;
+		} else {
+			$fonts['arial']['faces'][0][ $key ] = $value;
+		}
+
+		$css = rswsfg_get_font_face_css( $fonts );
+
+		$this->assertStringNotContainsString( '</style>', $css );
+		$this->assertStringNotContainsString( 'evil.test', $css );
+		$expected = 'safeFamily' === $key ? 0 : count( $fonts['arial']['faces'] ) - 1;
+		$this->assertSame( $expected, '' === $css ? 0 : count( explode( "\n", $css ) ) );
+	}
+
+	public function test_font_face_css_drops_an_unsafe_local_name() {
+		$fonts = array_intersect_key( rswsfg_get_fonts(), array( 'arial' => true ) );
+
+		$fonts['arial']['faces'][0]['local'] = array( 'Arial', 'x")}</style>' );
+
+		$rules = explode( "\n", rswsfg_get_font_face_css( $fonts ) );
+
+		$this->assertStringContainsString( 'src:local("Arial"),url(', $rules[0] );
+		$this->assertStringNotContainsString( '</style>', implode( "\n", $rules ) );
+	}
+
 	public function test_preload_file_is_the_regular_face() {
 		$this->assertSame( 'liberationsans-regular.woff2', rswsfg_get_preload_file( rswsfg_get_fonts()['arial'] ) );
 	}

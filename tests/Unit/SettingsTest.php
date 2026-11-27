@@ -23,6 +23,7 @@ final class SettingsTest extends TestCase {
 			'unknown slugs are dropped'      => array( array( 'arial', 'comic-sans-pro', '../arial' ), array( 'arial' ) ),
 			'non-string values are dropped'  => array( array( 'arial', 1, null, array( 'verdana' ) ), array( 'arial' ) ),
 			'keys are reindexed'             => array( array( 5 => 'arial', 'x' => 'verdana' ), array( 'arial', 'verdana' ) ),
+			'duplicates are dropped'         => array( array( 'arial', 'verdana', 'arial', 'arial' ), array( 'arial', 'verdana' ) ),
 			'empty array'                    => array( array(), array() ),
 			'a string instead of an array'   => array( 'arial', array() ),
 			'null when nothing was selected' => array( null, array() ),
