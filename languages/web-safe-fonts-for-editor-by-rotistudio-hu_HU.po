@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Web-Safe Fonts for Editor by RotiStudio 1.3.1\n"
+"Project-Id-Version: Web-Safe Fonts for Editor by RotiStudio 1.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/web-safe-fonts-for-editor-by-rotistudio\n"
 "Last-Translator: RotiStudio - Tamas Rottenbacher\n"
 "Language-Team: \n"
@@ -18,7 +18,7 @@ msgstr ""
 msgid "Web-Safe Fonts for Editor by RotiStudio"
 msgstr "Web-Safe Betűtípusok a Szerkesztőhöz"
 
-#: web-safe-fonts-for-editor-by-rotistudio.php:739
+#: web-safe-fonts-for-editor-by-rotistudio.php:744
 msgid "Settings"
 msgstr "Beállítások"
 
@@ -37,37 +37,37 @@ msgstr ""
 msgid "https://rotistudio.com"
 msgstr ""
 
-#: web-safe-fonts-for-editor-by-rotistudio.php:634
+#: web-safe-fonts-for-editor-by-rotistudio.php:639
 msgid "Preview text"
 msgstr "Mintaszöveg"
 
 #. translators: %d: maximum number of characters.
-#: web-safe-fonts-for-editor-by-rotistudio.php:639
+#: web-safe-fonts-for-editor-by-rotistudio.php:644
 #, php-format
 msgid "Type up to %d characters to see them in every font below. The text is not saved."
 msgstr "Írj be legfeljebb %d karaktert, hogy lásd az alábbi betűtípusok mindegyikében. A szöveg nem kerül mentésre."
 
-#: web-safe-fonts-for-editor-by-rotistudio.php:627
+#: web-safe-fonts-for-editor-by-rotistudio.php:632
 msgid "Preload: the font file of a selected font is requested early, in the page head, on the chosen device type. Turn it on only for fonts used on most pages. Desktop devices usually have these fonts installed, so a preload is rarely needed there."
 msgstr "Előtöltés: a kiválasztott betűtípus fájlja korán, az oldal fejrészében töltődik be a kiválasztott eszköztípuson. Csak a legtöbb oldalon használt betűtípusoknál kapcsold be. Asztali gépeken ezek a betűtípusok általában telepítve vannak, ezért ott ritkán szükséges."
 
-#: web-safe-fonts-for-editor-by-rotistudio.php:660
+#: web-safe-fonts-for-editor-by-rotistudio.php:665
 msgid "Preload on mobile"
 msgstr "Előtöltés mobilon"
 
-#: web-safe-fonts-for-editor-by-rotistudio.php:661
+#: web-safe-fonts-for-editor-by-rotistudio.php:666
 msgid "Preload on desktop"
 msgstr "Előtöltés asztali gépen"
 
-#: web-safe-fonts-for-editor-by-rotistudio.php:675
+#: web-safe-fonts-for-editor-by-rotistudio.php:680
 msgid "Font"
 msgstr "Betűtípus"
 
-#: web-safe-fonts-for-editor-by-rotistudio.php:676
+#: web-safe-fonts-for-editor-by-rotistudio.php:681
 msgid "Preview"
 msgstr "Előnézet"
 
-#: web-safe-fonts-for-editor-by-rotistudio.php:677
+#: web-safe-fonts-for-editor-by-rotistudio.php:682
 msgid "Alternative font"
 msgstr "Helyettesítő betűtípus"
 
@@ -76,23 +76,23 @@ msgstr "Helyettesítő betűtípus"
 msgid "Adds web-safe fonts to the WordPress block editor (Gutenberg), so your website loads faster and looks more consistent."
 msgstr "Webbiztos (web-safe) betűtípusok választása a WordPress blokkszerkesztőben (Gutenberg), hogy a weboldalad gyorsabb legyen és egységesebben jelenjen meg."
 
-#: web-safe-fonts-for-editor-by-rotistudio.php:535
-#: web-safe-fonts-for-editor-by-rotistudio.php:605
+#: web-safe-fonts-for-editor-by-rotistudio.php:540
+#: web-safe-fonts-for-editor-by-rotistudio.php:610
 msgid "Web-Safe Fonts"
 msgstr "Web-Safe Betűtípusok"
 
-#: web-safe-fonts-for-editor-by-rotistudio.php:622
+#: web-safe-fonts-for-editor-by-rotistudio.php:627
 msgid "Select which web-safe fonts should be available in the WordPress block editor."
 msgstr "Válaszd ki, mely web-safe betűtípusok legyenek elérhetők a WordPress blokkszerkesztőben."
 
-#: web-safe-fonts-for-editor-by-rotistudio.php:698
+#: web-safe-fonts-for-editor-by-rotistudio.php:703
 msgctxt "link to the license text of the alternative font"
 msgid "license"
 msgstr "licenc"
 
 #. translators: 1: preload column label, 2: font name.
-#: web-safe-fonts-for-editor-by-rotistudio.php:700
-#: web-safe-fonts-for-editor-by-rotistudio.php:703
+#: web-safe-fonts-for-editor-by-rotistudio.php:705
+#: web-safe-fonts-for-editor-by-rotistudio.php:708
 #, php-format
 msgctxt "preload checkbox label"
 msgid "%1$s: %2$s"
