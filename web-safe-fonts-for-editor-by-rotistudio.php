@@ -3,7 +3,7 @@
  * Plugin Name: Web-Safe Fonts for Editor by RotiStudio
  * Plugin URI: https://rotistudio.com/plugins/web-safe-fonts-plugin-wordpress/
  * Description: Adds web-safe fonts to the WordPress block editor (Gutenberg), so your website loads faster and looks more consistent.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: RotiStudio - Tamas Rottenbacher
@@ -20,12 +20,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RSWSFG_VERSION', '1.3.0' );
+define( 'RSWSFG_VERSION', '1.4.0' );
 define( 'RSWSFG_PREVIEW_MAX_LENGTH', 60 );
 define( 'RSWSFG_PATH', plugin_dir_path( __FILE__ ) );
 define( 'RSWSFG_URL', plugin_dir_url( __FILE__ ) );
 
 require_once RSWSFG_PATH . 'font-definitions.php';
+
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	require_once RSWSFG_PATH . 'includes/cli/class-rswsfg-cli-command.php';
+	WP_CLI::add_command( 'web-safe-fonts', 'Rswsfg_CLI_Command' );
+}
 
 /**
  * Loads the bundled translations on WordPress versions before 6.8.
@@ -173,25 +178,41 @@ function rswsfg_get_font_display() {
 }
 
 /**
- * Checks whether a fontFace entry loads a file from this plugin.
+ * Checks whether a fontFace entry loads its files only from this plugin.
+ *
+ * Every src must be a URL whose path is a file directly in this plugin's
+ * assets/fonts/ folder. The host is not compared, so faces saved before a
+ * domain change still match.
  *
  * @param array $rswsfg_face Font face definition (theme.json shape).
- * @return bool True when src points at this plugin's fonts.
+ * @return bool True when every src points at this plugin's fonts.
  */
 function rswsfg_font_face_src_is_plugin( $rswsfg_face ) {
 	if ( empty( $rswsfg_face['src'] ) ) {
 		return false;
 	}
 
-	$rswsfg_marker = basename( __DIR__ ) . '/assets/fonts/';
+	$rswsfg_fonts_path = wp_parse_url( RSWSFG_URL . 'assets/fonts/', PHP_URL_PATH );
+
+	if ( ! is_string( $rswsfg_fonts_path ) || '' === $rswsfg_fonts_path ) {
+		return false;
+	}
 
 	foreach ( (array) $rswsfg_face['src'] as $rswsfg_src ) {
-		if ( is_string( $rswsfg_src ) && false !== strpos( $rswsfg_src, $rswsfg_marker ) ) {
-			return true;
+		$rswsfg_src_path = is_string( $rswsfg_src ) ? wp_parse_url( $rswsfg_src, PHP_URL_PATH ) : null;
+
+		if ( ! is_string( $rswsfg_src_path ) || 0 !== strpos( $rswsfg_src_path, $rswsfg_fonts_path ) ) {
+			return false;
+		}
+
+		$rswsfg_file = substr( $rswsfg_src_path, strlen( $rswsfg_fonts_path ) );
+
+		if ( '' === $rswsfg_file || false !== strpos( $rswsfg_file, '/' ) ) {
+			return false;
 		}
 	}
 
-	return false;
+	return true;
 }
 
 /**
@@ -300,6 +321,21 @@ function rswsfg_filter_user_theme_json_fonts( $theme_json ) {
 add_filter( 'wp_theme_json_data_user', 'rswsfg_filter_user_theme_json_fonts', 20 );
 
 /**
+ * Checks whether a value may be written into a quoted CSS string or keyword.
+ *
+ * The font names, styles and weights are inserted into the CSS unescaped, so
+ * only letters, digits, spaces and hyphens are accepted. Today every value
+ * comes from font-definitions.php; the check keeps the CSS safe if the list
+ * ever becomes filterable.
+ *
+ * @param mixed $rswsfg_value Value to check.
+ * @return bool True when the value is a non-empty safe string.
+ */
+function rswsfg_is_safe_css_value( $rswsfg_value ) {
+	return is_string( $rswsfg_value ) && 1 === preg_match( '/^[A-Za-z0-9 \-]+$/', $rswsfg_value );
+}
+
+/**
  * Builds the @font-face rules of the given fonts.
  *
  * Every rule uses the font's own "-safe" family name, which the font-family
@@ -321,9 +357,14 @@ function rswsfg_get_font_face_css( $rswsfg_fonts ) {
 
 	foreach ( $rswsfg_fonts as $rswsfg_font ) {
 		foreach ( $rswsfg_font['faces'] as $rswsfg_face ) {
+			// A face with an unsafe name, style or weight is left out.
+			if ( ! rswsfg_is_safe_css_value( $rswsfg_font['safeFamily'] ) || ! rswsfg_is_safe_css_value( $rswsfg_face['style'] ) || ! rswsfg_is_safe_css_value( $rswsfg_face['weight'] ) ) {
+				continue;
+			}
+
 			$rswsfg_sources = array();
 
-			foreach ( $rswsfg_face['local'] as $rswsfg_local_name ) {
+			foreach ( array_filter( $rswsfg_face['local'], 'rswsfg_is_safe_css_value' ) as $rswsfg_local_name ) {
 				$rswsfg_sources[] = sprintf( 'local("%s")', $rswsfg_local_name );
 			}
 
@@ -435,6 +476,10 @@ function rswsfg_enqueue_admin_assets() {
 	$rswsfg_alt_rules = array();
 
 	foreach ( $rswsfg_fonts as $rswsfg_font ) {
+		if ( ! rswsfg_is_safe_css_value( $rswsfg_font['altName'] ) ) {
+			continue;
+		}
+
 		// Several fonts share an alternative; the key keeps one rule per alternative.
 		$rswsfg_alt_rules[ $rswsfg_font['altName'] ] = sprintf(
 			'@font-face{font-family:"%1$s";font-style:normal;font-weight:400;font-display:%3$s;src:local("%1$s"),url("%2$s") format("woff2");}',
@@ -497,10 +542,19 @@ function rswsfg_enqueue_font_library_link( $hook_suffix ) {
 
 	$rswsfg_script = '( function () {'
 		. 'var data = window.rswsfgFontLibrary;'
+		. 'var observer = new MutationObserver( addLink );'
+		. 'var watched = null;'
 		. 'function addLink() {'
 		. 'if ( document.getElementById( "rswsfg-font-library-link" ) ) { return; }'
 		. 'var list = document.querySelector( ".font-library-page__tablist [role=\'tablist\']" );'
 		. 'if ( ! list ) { return; }'
+		// Once the screen has rendered, only the screen itself is watched, so the link comes back after a re-render.
+		. 'var page = list.closest( ".font-library-page" );'
+		. 'if ( page && page !== watched ) {'
+		. 'observer.disconnect();'
+		. 'observer.observe( page, { childList: true, subtree: true } );'
+		. 'watched = page;'
+		. '}'
 		. 'var tab = list.querySelector( "[role=\'tab\']:not([aria-selected=\'true\'])" ) || list.querySelector( "[role=\'tab\']" );'
 		. 'var link = document.createElement( "a" );'
 		. 'link.id = "rswsfg-font-library-link";'
@@ -510,8 +564,8 @@ function rswsfg_enqueue_font_library_link( $hook_suffix ) {
 		. 'link.style.textDecoration = "none";'
 		. 'list.appendChild( link );'
 		. '}'
+		. 'observer.observe( document.documentElement, { childList: true, subtree: true } );'
 		. 'addLink();'
-		. 'new MutationObserver( addLink ).observe( document.documentElement, { childList: true, subtree: true } );'
 		. '} )();';
 
 	wp_register_script( 'rswsfg-font-library', false, array(), RSWSFG_VERSION, false );
@@ -552,7 +606,8 @@ add_action( 'init', 'rswsfg_register_settings', 10 );
 function rswsfg_add_settings_section() {
 	add_settings_section(
 		'rswsfg_fonts_section',
-		__( 'Web-Safe Fonts', 'web-safe-fonts-for-editor-by-rotistudio' ),
+		// Core prints the section title without escaping it.
+		esc_html__( 'Web-Safe Fonts', 'web-safe-fonts-for-editor-by-rotistudio' ),
 		'rswsfg_section_callback',
 		'writing'
 	);
@@ -671,7 +726,7 @@ function rswsfg_sanitize_font_slugs( $rswsfg_input ) {
 
 	$rswsfg_valid_slugs = array_keys( rswsfg_get_fonts() );
 
-	return array_values( array_intersect( array_filter( $rswsfg_input, 'is_string' ), $rswsfg_valid_slugs ) );
+	return array_values( array_unique( array_intersect( array_filter( $rswsfg_input, 'is_string' ), $rswsfg_valid_slugs ) ) );
 }
 
 /**

@@ -46,6 +46,26 @@ final class FontDefinitionsTest extends TestCase {
 	}
 
 	/**
+	 * Every value written into the CSS passes the validator, so no rule is left out.
+	 *
+	 * @dataProvider font_provider
+	 *
+	 * @param string               $slug Font slug.
+	 * @param array<string, mixed> $font Font definition.
+	 */
+	public function test_css_values_are_safe( $slug, array $font ) {
+		$values = array( $font['safeFamily'], $font['altName'] );
+
+		foreach ( $font['faces'] as $face ) {
+			$values = array_merge( $values, array( $face['style'], $face['weight'] ), $face['local'] );
+		}
+
+		foreach ( $values as $value ) {
+			$this->assertTrue( rswsfg_is_safe_css_value( $value ), "Unsafe CSS value: {$value}" );
+		}
+	}
+
+	/**
 	 * @dataProvider font_provider
 	 *
 	 * @param string               $slug Font slug.

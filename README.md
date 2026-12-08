@@ -11,9 +11,9 @@
 | Contributors | rtomo, rotistudio |
 | Tags | fonts, typography, gutenberg, block editor, editor |
 | Requires at least | 6.5 |
-| Tested up to | 7.1 |
+| Tested up to | 7.2 |
 | Requires PHP | 7.4 |
-| Stable tag | 1.3.0 |
+| Stable tag | 1.4.0 |
 | License | GPLv2 or later |
 | License URI | [https://www.gnu.org/licenses/gpl-2.0.html](https://www.gnu.org/licenses/gpl-2.0.html) |
 | Donate link | [https://rotistudio.com/contact/](https://rotistudio.com/contact/) |
@@ -126,6 +126,16 @@ Yes. Type up to 60 characters into the Preview text field on Settings > Writing 
 
 Yes. By default the plugin uses `font-display: swap`. Developers can override it with the `rswsfg_font_display` filter (`auto`, `block`, `swap`, `fallback`, or `optional`).
 
+### Can I manage the fonts with WP-CLI?
+
+Yes. The `wp web-safe-fonts` command changes the same settings as Settings > Writing:
+
+* `wp web-safe-fonts list` - the fonts, whether they are enabled and preloaded, and their alternative.
+* `wp web-safe-fonts enable arial georgia` and `wp web-safe-fonts disable georgia` - enable or disable fonts; `--all` acts on every font.
+* `wp web-safe-fonts preload arial --device=mobile` - preload a font on `mobile`, `desktop` or `both`; add `--off` to stop preloading.
+
+Run `wp help web-safe-fonts` for every option. On Multisite, choose the site with `--url`.
+
 ### What does the plugin store in the database?
 
 Only three small options in the `wp_options` table (the table prefix may differ on your site), each a list of font slugs such as `arial`:
@@ -152,6 +162,10 @@ The plugin creates no tables, post meta or user meta. These options stay in the 
 
 ## Upgrade Notice
 
+### 1.4.0
+
+* New WP-CLI command to manage the fonts and their preloading. Security hardening. Fonts added from other sources are no longer removed by mistake.
+
 ### 1.3.0
 
 * Fixes theme fonts disappearing and installed fonts being replaced. Preloading is now set per font and is off by default. Requires WordPress 6.5.
@@ -171,6 +185,14 @@ The plugin creates no tables, post meta or user meta. These options stay in the 
 * Initial release.
 
 ## Changelog
+
+### 1.4.0
+
+* Add the `wp web-safe-fonts` WP-CLI command: list the fonts, enable or disable them and turn their preloading on or off.
+* Fix: font faces from other sources are no longer removed when their address only mentions this plugin's font folder.
+* Security hardening: the settings section title is escaped, the saved font lists hold no duplicates and the font CSS accepts only safe font names.
+* The Web-Safe Fonts link on the Appearance > Fonts screen watches only that screen.
+* Tested up to WordPress 7.2.
 
 ### 1.3.0
 
